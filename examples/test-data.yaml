@@ -1,0 +1,65 @@
+# examples/test-data.yaml
+# Sample customer-centric test data for swagger-tester
+# Usage: swagger-tester api/swagger.json --data examples/test-data.yaml
+
+# ── Named Profiles ────────────────────────────────────────────────────────────
+# Reusable named datasets. Reference them from any endpoint override.
+profiles:
+  enterprise_customer:
+    name: "Acme Corp"
+    email: "qa@acmecorp.com"
+    plan: "enterprise"
+    seats: 500
+    account_id: "ACME-001"
+    country: "US"
+
+  free_user:
+    name: "John Doe"
+    email: "john.doe@gmail.com"
+    plan: "free"
+    seats: 1
+    account_id: "FREE-042"
+    country: "GB"
+
+  edge_case:
+    name: "A"                      # minimum-length name
+    email: "x@y.io"               # shortest valid email
+    plan: "pro"
+    seats: 0                       # boundary: zero seats
+    account_id: "EDGE-000"
+    country: "DE"
+
+  international:
+    name: "株式会社テスト"           # unicode name
+    email: "test@example.jp"
+    plan: "enterprise"
+    seats: 100
+    account_id: "INTL-001"
+    country: "JP"
+
+# ── Endpoint Overrides ────────────────────────────────────────────────────────
+# Three modes per endpoint — use ONE of: profiles | matrix | rows
+overrides:
+
+  # Mode 1: Profiles — named complete datasets, one scenario per profile
+  "POST /users":
+    profiles: [enterprise_customer, free_user, edge_case, international]
+
+  # Mode 2: Matrix — cartesian product (3 × 2 = 6 scenarios)
+  "POST /subscriptions":
+    matrix:
+      plan: [free, pro, enterprise]
+      billing_cycle: [monthly, annual]
+
+  # Mode 3: Rows — explicit combinations, exactly as written
+  "POST /orders":
+    rows:
+      - { customer_id: "ACME-001", product_sku: "SKU-ENT-XL", quantity: 500, currency: "USD" }
+      - { customer_id: "FREE-042", product_sku: "SKU-FREE-SM", quantity: 1,   currency: "GBP" }
+      - { customer_id: "INTL-001", product_sku: "SKU-PRO-MD",  quantity: 10,  currency: "JPY" }
+
+  # Matrix example for auth/login endpoint
+  "POST /auth/login":
+    matrix:
+      username: [admin@example.com, user@example.com, qa@acmecorp.com]
+      role: [admin, viewer, editor]

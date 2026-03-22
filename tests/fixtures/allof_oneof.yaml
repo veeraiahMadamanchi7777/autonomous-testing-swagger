@@ -1,0 +1,97 @@
+openapi: "3.0.3"
+info:
+  title: AllOf OneOf Test Spec
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+
+paths:
+  /animals:
+    post:
+      operationId: createAnimal
+      tags: [animals]
+      summary: Create an animal (dog or cat)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/Dog"
+                - $ref: "#/components/schemas/Cat"
+              discriminator:
+                propertyName: type
+      responses:
+        "201":
+          description: Animal created
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Dog"
+                  - $ref: "#/components/schemas/Cat"
+
+  /vehicles:
+    post:
+      operationId: createVehicle
+      tags: [vehicles]
+      summary: Create a vehicle with merged schema
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/BaseVehicle"
+                - $ref: "#/components/schemas/VehicleExtras"
+      responses:
+        "201":
+          description: Vehicle created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/BaseVehicle"
+                  - $ref: "#/components/schemas/VehicleExtras"
+
+components:
+  schemas:
+    BaseAnimal:
+      type: object
+      required: [type, name]
+      properties:
+        type: { type: string }
+        name: { type: string, minLength: 1, maxLength: 50 }
+
+    Dog:
+      allOf:
+        - $ref: "#/components/schemas/BaseAnimal"
+        - type: object
+          required: [breed]
+          properties:
+            breed: { type: string, example: Labrador }
+            fetch_skill: { type: integer, minimum: 0, maximum: 10 }
+
+    Cat:
+      allOf:
+        - $ref: "#/components/schemas/BaseAnimal"
+        - type: object
+          required: [indoor]
+          properties:
+            indoor: { type: boolean, example: true }
+            lives_remaining: { type: integer, minimum: 1, maximum: 9 }
+
+    BaseVehicle:
+      type: object
+      required: [make, model, year]
+      properties:
+        make: { type: string, example: Toyota }
+        model: { type: string, example: Camry }
+        year: { type: integer, minimum: 1900, maximum: 2100 }
+
+    VehicleExtras:
+      type: object
+      properties:
+        color: { type: string, example: blue }
+        vin: { type: string, minLength: 17, maxLength: 17 }
+        mileage: { type: number, minimum: 0 }

@@ -1,0 +1,21 @@
+Feature: {{ feature_name }}
+
+  Background:
+    * def baseUrl = '{{ base_url }}'
+    * url baseUrl
+    * def authToken = ''
+{% for key, value in background_headers.items() %}
+    * header {{ key }} = '{{ value }}'
+{% endfor %}
+{% for scenario in scenarios %}
+
+{% if scenario.tags %}  {{ scenario.tags | join(' ') }}
+{% endif %}{% if scenario.is_outline %}  Scenario Outline: {{ scenario.name }}
+{% else %}  Scenario: {{ scenario.name }}
+{% endif %}{% for step in scenario.steps %}{% if step == '"""' %}    """
+{% else %}    {{ step }}
+{% endif %}{% endfor %}{% if scenario.is_outline and scenario.examples %}
+    Examples:
+      | {{ scenario.examples.headers | join(' | ') }} |
+{% for row in scenario.examples.rows %}      | {{ row | join(' | ') }} |
+{% endfor %}{% endif %}{% endfor %}
